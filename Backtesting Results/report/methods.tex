@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{./}{figures/}}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\title{Silver Fund Alpha Combination\\[4pt]
+\large Choosing Signal Weights Under the Fund's Constraints}
+\author{Joseph Moore and Corben Wilkie}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Research Question}
+The fund forms its expected-return signal from three predicted alphas: Barra momentum, Barra reversal, and idiosyncratic volatility (ivol). The portfolio is then built by a mean--variance optimizer with a tracking-error budget. This report asks:
+
+\begin{quote}
+\emph{Under the fund's portfolio constraints, what is the best way to weight the three alphas?}
+\end{quote}
+
+We compare four weighting methods: equal-alpha pooling, OLS regression weights, ridge regression weights, and adaptive marginal-return weighting (AMRW). Each method is tuned on a training period and evaluated on a later test period that it never saw. We run every method with daily and with monthly rebalancing.
+
+\section{Common Setup}
+\subsection{Data}
+All methods use the same sf-quant alpha panels for the Russell 3000 universe, the Barra risk model, and the cap-weighted Russell 3000 benchmark. The data run from January 2000 to July 3, 2025. Let $\alpha_{i,j,t}$ denote the predicted alpha of stock $i$ for signal $j \in \{\text{mom}, \text{rev}, \text{ivol}\}$ at date $t$. Every method produces a weight vector $c_t = (c_{\text{mom}}, c_{\text{rev}}, c_{\text{ivol}})$ and a combined alpha
+\begin{equation}
+\alpha^{\text{comb}}_{i,t} = \sum_j c_{j,t}\, \alpha_{i,j,t}.
+\end{equation}
+The methods differ only in how they set $c_t$.
+
+\subsection{Portfolio construction}
+Given the combined alpha, the optimizer chooses active weights $w$ relative to the benchmark weights $w_b$:
+\begin{equation}
+\max_{w}\; \alpha^{\text{comb}\,\top} w
+\quad \text{s.t.} \quad
+\mathbf{1}^\top w = 0,\quad
+\beta^\top w = 0,\quad
+w \ge -w_b,\quad
+\sqrt{w^\top \Sigma\, w} \le 2.5\%,
+\end{equation}
+where $\beta$ is the Barra predicted beta and $\Sigma$ is the Barra covariance matrix. The constraints are full investment, zero active beta, long-only holdings, and a 2.5\% annual predicted tracking error. Because the problem is linear in $\alpha^{\text{comb}}$ and the risk constraint binds, only the direction of $c_t$ matters, not its scale. We solve the problem with Clarabel.
+
+\subsection{Timing}
+The signal is observed at the close of day $t$, the trade is executed at the close of day $t+1$, and the position earns the return from $t+1$ to $t+2$. With monthly rebalancing, the portfolio is rebalanced on the last session of each month and held, with drifting weights, until the next month-end. All results are gross of transaction costs.
+
+\subsection{Training and test periods}
+Each method has one or more choices to make (an estimation window or a learning rate). We make each choice using only training data and then measure performance on the test period:
+\begin{itemize}
+\item \textbf{Training period 1:} 2005--2014; test period January 2015 to July 2025.
+\item \textbf{Training period 2:} 2005--2019; test period January 2020 to July 2025.
+\end{itemize}
+Methods may use data back to 2000 to warm up their estimates. The selection criterion is the information ratio (IR) of active return over the training period. The same choices came out of both training periods, as described below.
+
+\section{Methods}
+\subsection{Equal-alpha pooling}
+Equal-alpha pooling sets $c_j = 1$ for every signal, so the combined alpha is the plain sum of the three alphas. It requires no estimation and serves as the baseline.
+
+\subsection{OLS regression weights}
+We regress the beta-adjusted excess return on the three alphas in a pooled panel across all stocks and dates in an estimation window:
+\begin{equation}
+y_{i,s+1} = a + \sum_j b_j\, \alpha_{i,j,s} + \varepsilon_{i,s+1},
+\qquad
+y_{i,s+1} = r_{i,s+1} - \hat\beta_{i,s}\, r_{b,s+1}.
+\end{equation}
+At each rebalance date we use the estimated slopes as the weights, $c_t = \hat b_t$, with no clipping or rescaling. The intercept is dropped because a constant alpha has no effect under the full-investment constraint. A fit made at date $t$ uses only returns realized by $t$. The daily version predicts the next day's return; the monthly version predicts the next month's compounded return.
+
+We considered three estimation windows: a five-year rolling window, an exponentially decaying window with a three-year half-life, and an expanding window that starts in 2000. The expanding window had the highest training IR in both training periods and at both frequencies, so all OLS results below use it.
+
+\subsection{Ridge regression weights}
+Ridge regression uses the same panel and windows, but standardizes each alpha and shrinks the standardized slopes toward zero:
+\begin{equation}
+\hat b^{\text{ridge}} = \arg\min_b\; \sum_{i,s} \omega_s \Big(y_{i,s+1} - a - \sum_j b_j\, z_{i,j,s}\Big)^2 + \lambda \lVert b \rVert_2^2,
+\end{equation}
+where $z_{i,j,s}$ is the standardized alpha and $\omega_s$ are the window weights. The standardized slopes are converted back to multipliers on the raw alphas by dividing by each signal's standard deviation. We chose $\lambda$ on 2000--2004 data so that the ridge coefficient vector has half the norm of the OLS vector. This gave $\lambda = 0.946$ for daily and $\lambda = 0.898$ for monthly rebalancing. As with OLS, the expanding window had the highest training IR in every case.
+
+\subsection{Adaptive marginal-return weighting (AMRW)}
+AMRW adjusts the weights by gradient ascent on realized portfolio performance. At each rebalance date, for each signal $j$ we build two extra portfolios with the weight on $j$ moved up and down by a small step $\delta$:
+\begin{equation}
+c^{\pm j} = c \pm \delta\, e_j,
+\qquad
+\delta = \frac{1}{300}\sum_k |c_k|.
+\end{equation}
+Each portfolio is solved with the same optimizer and constraints. After the holding period, the realized active returns of these portfolios give a central-difference estimate of the marginal return to each signal:
+\begin{equation}
+g_j = \frac{R(c^{+j}) - R(c^{-j})}{2\delta}.
+\end{equation}
+The weights are then updated as
+\begin{equation}
+c \leftarrow \max\big(0,\; c + \eta\, g\big),
+\end{equation}
+starting from $c = (1, 1, 1)$ in 2000. Weights are floored at zero, so AMRW never shorts a signal. Because of the timing above, a daily update uses the marginal returns from two decisions back. A monthly update uses the sessions of the previous holding month that are realized by the decision date, so it is one decision back.
+
+We tested $\eta \in \{30, 100, 300, 1000\}$. The choice of $\eta$ matters little: since only the direction of $c$ matters, the gradient scales inversely with the size of $c$ ($g(\lambda c) = g(c)/\lambda$), so a larger $\eta$ is partly offset as $c$ grows. $\eta = 300$ had the highest training IR in both training periods and at both frequencies.
+
+\section{Results}
+Table~\ref{tab:results} reports test-period performance for each method, training period, and rebalancing frequency. ``Diff.\ vs EA'' is the mean annualized difference in active return relative to equal-alpha pooling, with its $t$-statistic. Turnover is one-way, in multiples of the portfolio per year.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Test-period performance of each weighting method.}
+\label{tab:results}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & Method & Train IR & Test IR & Active/yr & Realized TE & Turnover & Max DD & Diff.\ vs EA ($t$) \\
+\midrule
+\multicolumn{9}{l}{\emph{Training period 1, test 2015--2025, daily rebalancing}} \\
+ & Equal-alpha & 1.20 & $-0.07$ & $-0.3\%$ & 3.7\% & 76 & $-19.9\%$ & --- \\
+ & OLS & 1.56 & 0.24 & 1.1\% & 4.5\% & 105 & $-12.4\%$ & 1.4\% (1.16) \\
+ & Ridge & 1.59 & 0.22 & 1.0\% & 4.5\% & 105 & $-12.0\%$ & 1.3\% (1.11) \\
+ & AMRW & 1.65 & 0.27 & 1.2\% & 4.7\% & 112 & $-16.8\%$ & 1.5\% (1.62) \\
+\multicolumn{9}{l}{\emph{Training period 1, test 2015--2025, monthly rebalancing}} \\
+ & Equal-alpha & $-0.21$ & $-0.71$ & $-2.1\%$ & 2.9\% & 7.0 & $-24.4\%$ & --- \\
+ & OLS & 0.40 & $-0.61$ & $-2.3\%$ & 3.8\% & 8.2 & $-23.7\%$ & $-0.3\%$ ($-0.20$) \\
+ & Ridge & 0.33 & $-0.63$ & $-2.4\%$ & 3.8\% & 8.6 & $-24.4\%$ & $-0.3\%$ ($-0.27$) \\
+ & AMRW & 0.15 & $-0.29$ & $-1.0\%$ & 3.3\% & 8.5 & $-18.6\%$ & 1.1\% (1.49) \\
+\multicolumn{9}{l}{\emph{Training period 2, test 2020--2025, daily rebalancing}} \\
+ & Equal-alpha & 0.69 & 0.14 & 0.6\% & 4.4\% & 70 & $-11.9\%$ & --- \\
+ & OLS & 1.08 & 0.36 & 1.9\% & 5.4\% & 98 & $-12.4\%$ & 1.3\% (0.75) \\
+ & Ridge & 1.09 & 0.35 & 1.9\% & 5.4\% & 98 & $-12.0\%$ & 1.3\% (0.75) \\
+ & AMRW & 1.11 & 0.40 & 2.2\% & 5.5\% & 99 & $-12.5\%$ & 1.6\% (1.14) \\
+\multicolumn{9}{l}{\emph{Training period 2, test 2020--2025, monthly rebalancing}} \\
+ & Equal-alpha & $-0.62$ & $-0.14$ & $-0.5\%$ & 3.1\% & 6.5 & $-7.8\%$ & --- \\
+ & OLS & 0.13 & $-0.78$ & $-3.2\%$ & 4.1\% & 7.8 & $-17.9\%$ & $-2.8\%$ ($-1.52$) \\
+ & Ridge & 0.08 & $-0.83$ & $-3.4\%$ & 4.1\% & 8.2 & $-18.7\%$ & $-2.9\%$ ($-1.71$) \\
+ & AMRW & $-0.06$ & $-0.14$ & $-0.5\%$ & 3.6\% & 7.1 & $-11.4\%$ & $-0.1\%$ ($-0.07$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Performance}
+Figure~\ref{fig:perf} shows cumulative test-period active return for the four methods. With daily rebalancing, all three estimated methods beat equal-alpha pooling in both test periods, and AMRW has the highest test IR in both (0.27 and 0.40). OLS and ridge are nearly indistinguishable. None of the improvements over equal-alpha pooling is statistically significant at conventional levels; the largest $t$-statistic is 1.62, for AMRW in test period 1.
+
+Monthly rebalancing is weak for every method. All four have negative test IRs in both test periods. The regression methods do worse than equal-alpha pooling, and in test period 2 they lose about 3\% per year relative to it. AMRW is the best monthly method in test period 1 and ties equal-alpha pooling in test period 2.
+
+The ranking by training IR carries over to the test period for daily rebalancing but not for monthly rebalancing: the monthly regressions had the best training IRs and among the worst test IRs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_performance.png}
+\caption{Cumulative test-period active return. Rows: training period 1 (test 2015--2025) and training period 2 (test 2020--2025). Columns: daily and monthly rebalancing.}
+\label{fig:perf}
+\end{figure}
+
+\subsection{Turnover}
+Figure~\ref{fig:turnover} shows one-way turnover summed over the trailing 12 months. Equal-alpha pooling trades the least, at roughly 65--90 times the portfolio per year with daily rebalancing. The regression methods trade about 30--40\% more. AMRW trades the most for most of the sample, at 100--130 times per year, because its weights move every day; its turnover falls below the regressions after 2024. Monthly rebalancing cuts turnover by more than a factor of ten, to 6--10 times per year, with the same ordering. Because all results are gross of costs, the daily gains over equal-alpha pooling would shrink after transaction costs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_turnover.png}
+\caption{One-way turnover summed over the trailing 12 months, for the methods selected in training period 2.}
+\label{fig:turnover}
+\end{figure}
+
+\subsection{Signal weights}
+Figures~\ref{fig:coef_ols}--\ref{fig:coef_amrw} show each method's weight on each alpha as a share of total absolute weight, $c_j / \sum_k |c_k|$, so the methods can be compared on the same scale.
+
+The OLS weights are dominated by reversal (about 65\% of total weight with daily rebalancing), followed by ivol (20--30\%). Momentum receives a small \emph{negative} weight throughout: once reversal and ivol are in the regression, momentum adds no positive predictive power. With monthly rebalancing, ivol and reversal each receive about 40\%, and momentum's negative weight is larger. The ridge weights have almost the same shares as OLS, because the ridge penalty shrinks all three slopes by similar proportions; it changes the scale of the weights more than their mix, and the scale does not matter to the optimizer.
+
+AMRW cannot assign negative weights. It also puts most weight on reversal (50--60\%) and ivol (about 40\%) with daily rebalancing, but it has gradually raised momentum's share to about 30\% by 2025, while the regressions continue to short it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_coef_ols.png}
+\caption{OLS (expanding window) weights as a share of total absolute weight. Dotted lines mark the start of the two test periods.}
+\label{fig:coef_ols}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_coef_ridge.png}
+\caption{Ridge (expanding window) weights as a share of total absolute weight.}
+\label{fig:coef_ridge}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_coef_amrw.png}
+\caption{AMRW ($\eta = 300$) weights as a share of total absolute weight.}
+\label{fig:coef_amrw}
+\end{figure}
+
+\section{Conclusions}
+\begin{enumerate}
+\item \textbf{Rebalance daily.} Every method does better with daily rebalancing than with monthly rebalancing, in both test periods. Monthly rebalancing gives negative test IRs across the board.
+\item \textbf{AMRW is the best method we tested,} with the highest daily test IR in both test periods and the most robust monthly results. OLS and ridge come next and are nearly identical. All three beat equal-alpha pooling with daily rebalancing.
+\item \textbf{The evidence is not yet conclusive.} No method's advantage over equal-alpha pooling is statistically significant, the results are gross of costs, and the estimated methods trade 30--50\% more than equal-alpha pooling.
+\item \textbf{Ridge adds nothing over OLS} at the penalty we tested, because it changes the scale of the weights rather than their mix.
+\item \textbf{Realized tracking error exceeds the target.} Realized TE in the test periods was 3--5.5\%, compared with the 2.5\% predicted TE budget, for every method. This affects all methods similarly but should be investigated before adopting any of them.
+\end{enumerate}
+
+\end{document}
