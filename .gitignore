@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+logs/
+last_submit_*.txt
+**/results/alphas/
+**/results/obs/
+**/results/strategies/
+**/results/pilot/
+*.parquet
