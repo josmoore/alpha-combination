@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\title{Silver Fund Alpha Combination\\[4pt]
+\large Do Regression-Based Signal Weights Predict Future Returns?}
+\author{josmoore}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Research Question}
+The fund combines three predicted alphas into a single expected-return signal: Barra momentum, Barra reversal, and idiosyncratic volatility (ivol). One way to choose the combination weights is to regress realized stock returns on the alphas and to use the estimated coefficients as weights. Such weights are useful only if they also predict returns that have not yet occurred. This report asks the following question:
+
+\begin{quote}
+\emph{When regression coefficients are estimated using only past data, do they predict future stock returns, and how stable is that predictive power over time?}
+\end{quote}
+
+\section{Regression Setup}
+For stock $i$, the dependent variable is the excess return over the benchmark, adjusted for beta:
+\begin{equation}
+y_{i,t} = r_{i,t} - \hat\beta_{i,t-1}\, r_{b,t},
+\end{equation}
+where $r_{i,t}$ is the stock's return, $r_{b,t}$ is the return of the cap-weighted benchmark, and $\hat\beta_{i,t-1}$ is the Barra predicted beta from the prior day. The independent variables are the three sf-quant predicted alphas $\alpha_{i,j,t}$, $j \in \{\text{momentum}, \text{reversal}, \text{ivol}\}$. Each specification is a pooled panel regression across all stocks and dates in its estimation window, with an intercept:
+\begin{equation}
+y_{i,s+1} = a + \sum_{j} b_j\, \alpha_{i,j,s} + \varepsilon_{i,s+1},
+\end{equation}
+estimated by ordinary least squares (OLS) with observation weights $w_s$ set by the estimation window. A fit made at decision date $t$ uses only observations whose realized return was known at $t$, so every forecast is out of sample.
+
+\subsection{Estimation windows}
+Each window is estimated at two frequencies, which gives six regressions:
+\begin{itemize}
+\item \textbf{Daily:} refitted every trading day to predict the next day's excess return.
+\item \textbf{Monthly:} refitted at each month-end to predict the following month's compounded excess return.
+\end{itemize}
+
+\begin{enumerate}
+\item \textbf{Expanding (full) window.} Every observation since January 2000 receives equal weight, $w_s = 1$. This window has the most data and the most stable coefficients, but it adapts slowly when the relationship between the signals and returns changes.
+\item \textbf{Rolling 5-year window.} Only the most recent five years receive weight: $w_s = 1$ if $s$ falls in the last 1{,}260 trading days (60 months), and $w_s = 0$ otherwise. This window responds to changes within a few years, at the cost of noisier coefficients and an abrupt drop of old data as it leaves the window.
+\item \textbf{Exponential time decay (3-year half-life).} Every past observation is used, with weight $w_s = 2^{-\text{age}_s/H}$, where $H$ is 756 trading days (36 months). An observation three years old receives half the weight of the newest one. This window sits between the other two: it adapts faster than the expanding window and changes more smoothly than the rolling window.
+\end{enumerate}
+Forecasts are evaluated from January 2005 to July 2025, which gives 5{,}153 daily and 245 monthly forecast dates. Ridge versions of the same regressions were also estimated. Their forecasts were nearly identical to OLS, so this report presents OLS only.
+
+\section{Evaluation Method}
+At each decision date $t$, regression $r$ produces a forecast for every stock from the coefficients estimated with data available at $t$:
+\begin{equation}
+\hat y_{i,t} = \hat a_{r,t} + \sum_j \hat b_{r,t,j}\, \alpha_{i,j,t}.
+\end{equation}
+Each forecast is compared with the excess return realized afterwards, $y_{i,t+1}$: the next day's return for daily fits and the next month's for monthly fits. Two statistics are computed on every date, and their time series are then tested for significance.
+
+\subsection{Rank information coefficient (rank IC)}
+The rank IC on date $t$ is the Spearman correlation across stocks between the forecasts and the realized excess returns:
+\begin{equation}
+\mathrm{IC}_t = \operatorname{corr}\!\left(\operatorname{rank}(\hat y_{\cdot,t}),\ \operatorname{rank}(y_{\cdot,t+1})\right).
+\end{equation}
+It measures whether the model \emph{orders} stocks correctly, regardless of the size of its forecasts. It ranges from $-1$ to $1$. For individual-stock return forecasts, values of a few hundredths are typical and economically meaningful. Because the portfolio optimizer relies mainly on the cross-sectional ordering of expected returns, rank IC is the measure most directly related to portfolio performance.
+
+\subsection{Fama--MacBeth slope}
+On each date $t$, realized excess returns are regressed on the forecasts across stocks:
+\begin{equation}
+y_{i,t+1} = c_t + \lambda_t\, \hat y_{i,t} + e_{i,t+1}.
+\end{equation}
+The slope $\lambda_t$ measures how much realized excess return accompanies one unit of predicted excess return on that date:
+\begin{itemize}
+\item $\lambda = 1$: the forecasts are correctly scaled.
+\item $0 < \lambda < 1$: the forecasts point in the right direction but overstate the size of return differences.
+\item $\lambda \le 0$: the forecasts have no predictive power, or predict in the wrong direction.
+\end{itemize}
+Estimating one cross-sectional regression per date and then averaging the slopes over time is the Fama--MacBeth procedure.
+
+\subsection{Newey--West \texorpdfstring{$t$}{t}-statistic}
+Each statistic produces a time series $x_t$ (either $\lambda_t$ or $\mathrm{IC}_t$). The test asks whether its mean over a period is reliably above zero:
+\begin{equation}
+t = \frac{\bar x}{\widehat{\mathrm{SE}}(\bar x)}.
+\end{equation}
+The ordinary standard error assumes that observations are independent. Daily ICs and slopes are positively autocorrelated, however, because the signals and coefficients change slowly. Ignoring this makes the standard error too small and the $t$-statistic too large. The Newey--West estimator corrects for this by including autocovariances up to lag $L$ with linearly declining weights:
+\begin{equation}
+\widehat{\mathrm{Var}}(\bar x) = \frac{1}{n}\left[\hat\gamma_0 + 2\sum_{l=1}^{L}\left(1-\frac{l}{L+1}\right)\hat\gamma_l\right],
+\qquad \hat\gamma_l = \frac{1}{n}\sum_{t=l+1}^{n}(x_t-\bar x)(x_{t-l}-\bar x),
+\end{equation}
+with $L = 5$ for daily series and $L = 2$ for monthly series. A value of $|t| > 2$ indicates significance at roughly the 5\% level. The rolling statistics in Section~\ref{sec:rolling} apply the same calculation to each two-year window (504 trading days or 24 months) and plot the result at the window's end date.
+
+\section{Results}
+\subsection{Full-period results, 2005--2025}
+Table~\ref{tab:full} reports the mean of each statistic and its Newey--West $t$-statistic over the full evaluation period.
+
+\begin{table}[H]
+\centering
+\caption{Out-of-sample forecast quality, January 2005 -- July 2025 (OLS).}
+\label{tab:full}
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Fama--MacBeth slope} & \multicolumn{2}{c}{Rank IC} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Frequency & Window & Mean $\lambda$ & NW $t$ & Mean IC & NW $t$ \\
+\midrule
+Daily   & Expanding          & 0.593 & 6.92 & 0.0065 & 7.98 \\
+Daily   & 5-year rolling     & 0.615 & 4.59 & 0.0088 & 7.70 \\
+Daily   & 3-year half-life   & 0.730 & 5.74 & 0.0084 & 8.72 \\
+\midrule
+Monthly & Expanding          & 0.643 & 3.33 & 0.0443 & 8.42 \\
+Monthly & 5-year rolling     & 0.388 & 1.58 & 0.0324 & 4.77 \\
+Monthly & 3-year half-life   & 0.763 & 2.78 & 0.0439 & 6.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over the full period, all six regressions predict future excess returns. Every rank IC is significant ($t$ between 4.8 and 8.7), and five of the six Fama--MacBeth slopes are significant. The exception is the monthly 5-year rolling window ($t = 1.58$). The mean slopes range from 0.39 to 0.76, all below one. The regressions therefore rank stocks in the right order but overstate the size of the return differences between them. The forecasts are more reliable as a ranking than as a point estimate of returns.
+
+\subsection{Rolling two-year results}\label{sec:rolling}
+Figures~\ref{fig:fm} and~\ref{fig:ic} show how the $t$-statistics evolve through time. Table~\ref{tab:roll} summarizes how often each regression was significant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rolling_tstat_fm_slope.png}
+\caption{Rolling two-year Newey--West $t$-statistic of the Fama--MacBeth slope. Dashed lines mark $\pm 2$.}
+\label{fig:fm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rolling_tstat_rank_ic.png}
+\caption{Rolling two-year Newey--West $t$-statistic of the rank IC. Dashed lines mark $\pm 2$.}
+\label{fig:ic}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Share of rolling two-year windows with $t > 2$ (significantly correct) and $t < -2$ (significantly wrong).}
+\label{tab:roll}
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Fama--MacBeth slope} & \multicolumn{2}{c}{Rank IC} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Frequency & Window & $t>2$ & $t<-2$ & $t>2$ & $t<-2$ \\
+\midrule
+Daily   & Expanding        & 65\% & 0\%  & 62\% & 0\%  \\
+Daily   & 5-year rolling   & 36\% & 0\%  & 49\% & 12\% \\
+Daily   & 3-year half-life & 55\% & 0\%  & 60\% & 0\%  \\
+\midrule
+Monthly & Expanding        & 37\% & 0\%  & 91\% & 0\%  \\
+Monthly & 5-year rolling   & 20\% & 14\% & 41\% & 3\%  \\
+Monthly & 3-year half-life & 30\% & 0\%  & 64\% & 0\%  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rolling results lead to four conclusions:
+\begin{enumerate}
+\item \textbf{Predictive power varies over time.} No regression is significant in every two-year window. The daily slope $t$-statistics fell below 2 for every window during 2016--2019. The monthly $t$-statistics of both measures fell toward or below zero during 2020--2022, and the monthly slope reached about $-2$ in late 2021 for the rolling and half-life windows.
+\item \textbf{The expanding window is the most reliable.} It never predicted significantly in the wrong direction, and its monthly rank IC was significant in 91\% of windows. Its long memory keeps it from overreacting to temporary changes.
+\item \textbf{The 5-year rolling window is the least reliable.} After the 2009 momentum crash, the rolling window estimated a negative coefficient on momentum and kept it while the old data rolled out. This produced significantly \emph{wrong} forecasts in 2011--2014 (daily rank IC $t$ near $-4$). The 3-year half-life window was also affected, but less severely, because its weights decline gradually.
+\item \textbf{Ranking is more stable than scaling.} Rank IC is significant more often than the Fama--MacBeth slope, especially for monthly forecasts. The forecasts consistently order stocks correctly, while the size of the predicted differences is less reliable.
+\end{enumerate}
+
+\section{Summary}
+Regression coefficients estimated from past data do predict future excess returns out of sample. Over 2005--2025, every rank IC is significant ($t$ = 4.8 to 8.7) and five of six Fama--MacBeth slopes are significant. This predictive power is not constant, however. Depending on the specification and the measure, it is significant in 20\% to 91\% of rolling two-year windows, and it weakens in some periods. Among the three windows, the expanding window offers the most consistent predictions. The 5-year rolling window adapts quickly but can lock in a mistaken coefficient, as it did after the 2009 momentum crash. Because the forecasts overstate the size of return differences (slopes of 0.4 to 0.8), they are best used for their cross-sectional ranking, which is how the portfolio optimizer uses them.
+
+\appendix
+\section{Estimated Coefficients}
+Figures~\ref{fig:coefd} and~\ref{fig:coefm} show the coefficients of each regression through time. Coefficients are shown in standardized units, as the change in predicted excess return per one-standard-deviation change in each alpha, so the three signals can be compared directly.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{coefficients_ols_daily.png}
+\caption{Daily regressions: coefficients through time for the expanding, 5-year rolling, and 3-year half-life windows.}
+\label{fig:coefd}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{coefficients_ols_monthly.png}
+\caption{Monthly regressions: coefficients through time for the expanding, 5-year rolling, and 3-year half-life windows.}
+\label{fig:coefm}
+\end{figure}
+
+\end{document}
