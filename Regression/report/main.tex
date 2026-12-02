@@ -9,7 +9,7 @@
 
 \title{Silver Fund Alpha Combination\\[4pt]
 \large Do Regression-Based Signal Weights Predict Future Returns?}
-\author{josmoore}
+\author{Joseph Moore and Corben Wilkie}
 \date{December 2026}
 
 \begin{document}
@@ -19,7 +19,7 @@
 The fund combines three predicted alphas into a single expected-return signal: Barra momentum, Barra reversal, and idiosyncratic volatility (ivol). One way to choose the combination weights is to regress realized stock returns on the alphas and to use the estimated coefficients as weights. Such weights are useful only if they also predict returns that have not yet occurred. This report asks the following question:
 
 \begin{quote}
-\emph{When regression coefficients are estimated using only past data, do they predict future stock returns, and how stable is that predictive power over time?}
+\emph{When regression coefficients are estimated using only past data, do they actually, predict future stock returns, and how stable is that predictive power over time?}
 \end{quote}
 
 \section{Regression Setup}
@@ -59,7 +59,7 @@ The rank IC on date $t$ is the Spearman correlation across stocks between the fo
 \begin{equation}
 \mathrm{IC}_t = \operatorname{corr}\!\left(\operatorname{rank}(\hat y_{\cdot,t}),\ \operatorname{rank}(y_{\cdot,t+1})\right).
 \end{equation}
-It measures whether the model \emph{orders} stocks correctly, regardless of the size of its forecasts. It ranges from $-1$ to $1$. For individual-stock return forecasts, values of a few hundredths are typical and economically meaningful. Because the portfolio optimizer relies mainly on the cross-sectional ordering of expected returns, rank IC is the measure most directly related to portfolio performance.
+Tied values receive the average of the ranks they span, so the statistic does not depend on the order of the rows, and a date on which either series is constant is excluded (the correlation is undefined). It measures whether the model \emph{orders} stocks correctly, regardless of the size of its forecasts. It ranges from $-1$ to $1$. For individual-stock return forecasts, values of a few hundredths are typical and economically meaningful. Because the portfolio optimizer relies mainly on the cross-sectional ordering of expected returns, rank IC is the measure most directly related to portfolio performance.
 
 \subsection{Fama--MacBeth slope}
 On each date $t$, realized excess returns are regressed on the forecasts across stocks:
@@ -88,30 +88,30 @@ with $L = 5$ for daily series and $L = 2$ for monthly series. A value of $|t| > 
 
 \section{Results}
 \subsection{Full-period results, 2005--2025}
-Table~\ref{tab:full} reports the mean of each statistic and its Newey--West $t$-statistic over the full evaluation period.
+Table~\ref{tab:full} reports the mean of each statistic and its Newey--West $t$-statistic over the full evaluation period. As a check that does not rely on ranks, the table also reports the Pearson IC, the ordinary correlation between $\hat y_{i,t}$ and $y_{i,t+1}$ on each date.
 
 \begin{table}[H]
 \centering
 \caption{Out-of-sample forecast quality, January 2005 -- July 2025 (OLS).}
 \label{tab:full}
-\begin{tabular}{llrrrr}
+\begin{tabular}{llrrrrrr}
 \toprule
- & & \multicolumn{2}{c}{Fama--MacBeth slope} & \multicolumn{2}{c}{Rank IC} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Frequency & Window & Mean $\lambda$ & NW $t$ & Mean IC & NW $t$ \\
+ & & \multicolumn{2}{c}{Fama--MacBeth slope} & \multicolumn{2}{c}{Rank IC} & \multicolumn{2}{c}{Pearson IC} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Frequency & Window & Mean $\lambda$ & NW $t$ & Mean & NW $t$ & Mean & NW $t$ \\
 \midrule
-Daily   & Expanding          & 0.593 & 6.92 & 0.0065 & 7.98 \\
-Daily   & 5-year rolling     & 0.615 & 4.59 & 0.0088 & 7.70 \\
-Daily   & 3-year half-life   & 0.730 & 5.74 & 0.0084 & 8.72 \\
+Daily   & Expanding          & 0.593 & 6.92 & 0.0065 & 7.98 & 0.0079 & 8.01 \\
+Daily   & 5-year rolling     & 0.615 & 4.59 & 0.0088 & 7.70 & 0.0075 & 5.87 \\
+Daily   & 3-year half-life   & 0.730 & 5.74 & 0.0084 & 8.72 & 0.0081 & 7.03 \\
 \midrule
-Monthly & Expanding          & 0.643 & 3.33 & 0.0443 & 8.42 \\
-Monthly & 5-year rolling     & 0.388 & 1.58 & 0.0324 & 4.77 \\
-Monthly & 3-year half-life   & 0.763 & 2.78 & 0.0439 & 6.85 \\
+Monthly & Expanding          & 0.643 & 3.33 & 0.0443 & 8.42 & 0.0331 & 5.09 \\
+Monthly & 5-year rolling     & 0.388 & 1.58 & 0.0324 & 4.77 & 0.0196 & 2.63 \\
+Monthly & 3-year half-life   & 0.763 & 2.78 & 0.0439 & 6.85 & 0.0297 & 4.12 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Over the full period, all six regressions predict future excess returns. Every rank IC is significant ($t$ between 4.8 and 8.7), and five of the six Fama--MacBeth slopes are significant. The exception is the monthly 5-year rolling window ($t = 1.58$). The mean slopes range from 0.39 to 0.76, all below one. The regressions therefore rank stocks in the right order but overstate the size of the return differences between them. The forecasts are more reliable as a ranking than as a point estimate of returns.
+Over the full period, all six regressions predict future excess returns. Every rank IC is significant ($t$ between 4.8 and 8.7), every Pearson IC is significant ($t$ between 2.6 and 8.0), and five of the six Fama--MacBeth slopes are significant. The exception is the monthly 5-year rolling window ($t = 1.58$). The mean slopes range from 0.39 to 0.76, all below one. The regressions therefore rank stocks in the right order but overstate the size of the return differences between them. The forecasts are more reliable as a ranking than as a point estimate of returns.
 
 \subsection{Rolling two-year results}\label{sec:rolling}
 Figures~\ref{fig:fm} and~\ref{fig:ic} show how the $t$-statistics evolve through time. Table~\ref{tab:roll} summarizes how often each regression was significant.
