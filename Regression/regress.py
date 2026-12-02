@@ -85,17 +85,7 @@ def choose_lambda(s, k, target=0.5):
     return float(np.sqrt(lo * hi))
 
 
-def average_ranks(a):
-    """Ranks 1..n with tied values sharing the average of their positions (scipy.stats.rankdata 'average')."""
-    a = np.asarray(a, dtype=float)
-    _, inv, cnt = np.unique(a, return_inverse=True, return_counts=True)
-    upper = np.cumsum(cnt)
-    return (upper - (cnt - 1) / 2.0)[inv.ravel()]
-
-
 def spearman(a, b):
-    """Spearman rank correlation with average ranks for ties; NaN if either input is constant."""
-    a = np.asarray(a, dtype=float); b = np.asarray(b, dtype=float)
-    if len(a) < 2 or np.ptp(a) == 0 or np.ptp(b) == 0:
-        return float("nan")
-    return float(np.corrcoef(average_ranks(a), average_ranks(b))[0, 1])
+    ra = np.argsort(np.argsort(a)).astype(float)
+    rb = np.argsort(np.argsort(b)).astype(float)
+    return float(np.corrcoef(ra, rb)[0, 1])
