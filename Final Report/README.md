@@ -29,6 +29,7 @@ Raw data, per-day strategy output (`*.parquet`) and logs are not included (too l
 | Table 1, Appendices B–C (performance) | `main-study/gdoc_tables_local.py` (reproduces the report numbers exactly) | `main-study/final/gdoc_perf.csv` |
 | Appendix D (signal-set comparison) | `main-study/final_report_local.py` | `main-study/final/all_results.csv` |
 | Appendix F (weight shares) | `main-study/gdoc_tables_local.py` | `main-study/final/gdoc_weights.csv` |
+| Appendix G (averaged scores for monthly AMRW) | `main-study/avg_report_local.py`; `config.py` tasks 171–182 (`avg`), `run.py` variant `avg` | `main-study/avg/avg_results.csv`, `avg_weights.csv` |
 | Crisis-window and turnover caveats | `main-study/extra_stats.py` | `main-study/final/all_results.csv` |
 
 ## How the main study runs
@@ -46,4 +47,3 @@ annualized std of daily active return. Differences are tested with Newey–West 
 
 - `te5_*` scripts: the same comparison at a 5% predicted-TE target (runs in progress).
 - `config.py` tasks 167–170 (`pm25`): MPM and Anchor on core 3 + momentum, shown as "pending" in the report.
-- `config.py` tasks 171–182 (`avg`): monthly AMRW that steps on the average of the last 3, 6 or 12 monthly scores.
