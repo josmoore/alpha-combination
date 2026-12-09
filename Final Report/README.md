@@ -36,7 +36,7 @@ Raw data, per-day strategy output (`*.parquet`) and logs are not included (too l
 
 1. `config.py` lists every strategy as a numbered task (`STRATEGIES`). Each has a signal set, rebalancing frequency, method (`kind`/`variant`) and parameters.
 2. `submit.sh <stage>` submits a Slurm array of tasks via `run.sbatch`; `run.py port <task>` runs one backtest and writes `results/strategies/<name>/daily.parquet`.
-3. `junk_export.py` / `te5_export.py` collect the daily series into CSVs; the `*_local.py` scripts compute the tables and figures.
+3. `junk_export.py` collects the daily series into CSVs; the `*_local.py` scripts compute the tables and figures.
 4. `fulton.sh` is the local helper that uploads code, submits a stage, waits and fetches results.
 
 Key conventions: long-only against the cap-weighted Russell 3000, zero predicted active beta, 2.5% predicted TE
@@ -45,5 +45,4 @@ annualized std of daily active return. Differences are tested with Newey–West 
 
 ## Work in progress (not in this draft)
 
-- `te5_*` scripts: the same comparison at a 5% predicted-TE target (runs in progress).
 - `config.py` tasks 167–170 (`pm25`): MPM and Anchor on core 3 + momentum, shown as "pending" in the report.
