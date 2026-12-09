@@ -1,0 +1,11 @@
+{
+  "selected_v1": "v1_eta100",
+  "selected_v2": "v2_eta100_H63",
+  "overall_winner": "v1_eta100",
+  "criterion": "highest gross active IR, first 2005 date..2015-06-30",
+  "boundary": {
+    "v1_eta_at_edge": true,
+    "v2_eta_at_edge": true,
+    "v2_half_life_at_edge": false
+  }
+}

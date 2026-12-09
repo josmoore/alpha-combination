@@ -1,0 +1,288 @@
+{
+  "last_reliable_date": "2025-07-03",
+  "first_systematic_problem": "2025-07-07",
+  "isolated_incomplete_sessions_skipped": [
+    "2008-12-24",
+    "2008-12-26",
+    "2008-12-29",
+    "2008-12-30"
+  ],
+  "rule": "Session complete if universe>1000, finite returns>=98%, Barra exposures and covariance present, alpha coverage>=70% for each signal. Endpoint = last complete session before the first incomplete session followed by >=5 incomplete sessions in the next 20.",
+  "first_incomplete_sessions_after_2025": [
+    {
+      "universe_n": 3148,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-07",
+      "complete": false
+    },
+    {
+      "universe_n": 3147,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-08",
+      "complete": false
+    },
+    {
+      "universe_n": 3146,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-09",
+      "complete": false
+    },
+    {
+      "universe_n": 3145,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-10",
+      "complete": false
+    },
+    {
+      "universe_n": 3145,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-11",
+      "complete": false
+    },
+    {
+      "universe_n": 3144,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-14",
+      "complete": false
+    },
+    {
+      "universe_n": 3144,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-15",
+      "complete": false
+    },
+    {
+      "universe_n": 3144,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-16",
+      "complete": false
+    },
+    {
+      "universe_n": 3144,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-17",
+      "complete": false
+    },
+    {
+      "universe_n": 3142,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-18",
+      "complete": false
+    },
+    {
+      "universe_n": 3141,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-21",
+      "complete": false
+    },
+    {
+      "universe_n": 3141,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-22",
+      "complete": false
+    },
+    {
+      "universe_n": 3140,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-23",
+      "complete": false
+    },
+    {
+      "universe_n": 3138,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-24",
+      "complete": false
+    },
+    {
+      "universe_n": 3137,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-25",
+      "complete": false
+    },
+    {
+      "universe_n": 3137,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-28",
+      "complete": false
+    },
+    {
+      "universe_n": 3134,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-29",
+      "complete": false
+    },
+    {
+      "universe_n": 3134,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-30",
+      "complete": false
+    },
+    {
+      "universe_n": 2987,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-07-31",
+      "complete": false
+    },
+    {
+      "universe_n": 2986,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-01",
+      "complete": false
+    },
+    {
+      "universe_n": 2986,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-04",
+      "complete": false
+    },
+    {
+      "universe_n": 2986,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-05",
+      "complete": false
+    },
+    {
+      "universe_n": 2986,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-06",
+      "complete": false
+    },
+    {
+      "universe_n": 2984,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-07",
+      "complete": false
+    },
+    {
+      "universe_n": 2983,
+      "finite_return_share": 1.0,
+      "coverage_barra_momentum": 0.0,
+      "coverage_barra_reversal": 0.0,
+      "coverage_ivol": 0.0,
+      "has_exposures": false,
+      "has_covariance": false,
+      "date": "2025-08-08",
+      "complete": false
+    }
+  ]
+}

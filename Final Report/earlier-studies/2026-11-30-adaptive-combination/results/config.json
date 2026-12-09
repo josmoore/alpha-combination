@@ -1,0 +1,129 @@
+{
+  "signals": [
+    "barra_momentum",
+    "barra_reversal",
+    "ivol"
+  ],
+  "te_cap": 0.05,
+  "strategies": [
+    {
+      "name": "constant",
+      "version": "constant",
+      "eta": 0.0,
+      "half_life": null
+    },
+    {
+      "name": "v1_eta1",
+      "version": "v1",
+      "eta": 1.0,
+      "half_life": Infinity
+    },
+    {
+      "name": "v1_eta10",
+      "version": "v1",
+      "eta": 10.0,
+      "half_life": Infinity
+    },
+    {
+      "name": "v1_eta100",
+      "version": "v1",
+      "eta": 100.0,
+      "half_life": Infinity
+    },
+    {
+      "name": "v2_eta1_H21",
+      "version": "v2",
+      "eta": 1.0,
+      "half_life": 21
+    },
+    {
+      "name": "v2_eta1_H63",
+      "version": "v2",
+      "eta": 1.0,
+      "half_life": 63
+    },
+    {
+      "name": "v2_eta1_H126",
+      "version": "v2",
+      "eta": 1.0,
+      "half_life": 126
+    },
+    {
+      "name": "v2_eta1_H252",
+      "version": "v2",
+      "eta": 1.0,
+      "half_life": 252
+    },
+    {
+      "name": "v2_eta10_H21",
+      "version": "v2",
+      "eta": 10.0,
+      "half_life": 21
+    },
+    {
+      "name": "v2_eta10_H63",
+      "version": "v2",
+      "eta": 10.0,
+      "half_life": 63
+    },
+    {
+      "name": "v2_eta10_H126",
+      "version": "v2",
+      "eta": 10.0,
+      "half_life": 126
+    },
+    {
+      "name": "v2_eta10_H252",
+      "version": "v2",
+      "eta": 10.0,
+      "half_life": 252
+    },
+    {
+      "name": "v2_eta100_H21",
+      "version": "v2",
+      "eta": 100.0,
+      "half_life": 21
+    },
+    {
+      "name": "v2_eta100_H63",
+      "version": "v2",
+      "eta": 100.0,
+      "half_life": 63
+    },
+    {
+      "name": "v2_eta100_H126",
+      "version": "v2",
+      "eta": 100.0,
+      "half_life": 126
+    },
+    {
+      "name": "v2_eta100_H252",
+      "version": "v2",
+      "eta": 100.0,
+      "half_life": 252
+    }
+  ],
+  "etas": [
+    1.0,
+    10.0,
+    100.0
+  ],
+  "half_lives": [
+    21,
+    63,
+    126,
+    252
+  ],
+  "selection": "2005-01-01..2015-06-30",
+  "test": "2015-07-01..endpoint",
+  "costs": "gross: existing backtest conventions have no transaction-cost model; turnover reported",
+  "code_sha256": {
+    "adaptive.py": "e2a7ab588a96ca7bafd7d0685b1b2e099d5730bae7f4aa542afd09a4fceb92f8",
+    "config.py": "db85e0ac7ba4682d8d61ee76fe226a24462b7b022cb44bdf8185d0550d01a716",
+    "data.py": "47a62a87c7fa1a5c90d7f50ad839651a9e0cc8326dc963565e3961f68b961382",
+    "optimizer.py": "03360d6360258496dd14ce406f0b383843299f13ed63b6b5878e90396216ab45",
+    "run.py": "5fcb34f336fe9b93316f089073049888603e3693a2bc196f1c547cc4479f9d40",
+    "test_adaptive.py": "be06a9bf2cc996188a6088ae90f54d50027b12e74c7b599edbcfdc5a039d0372"
+  },
+  "prep": "/home/josmoore/q-bot/five-signal-split-20261118/black-litterman/prepared"
+}

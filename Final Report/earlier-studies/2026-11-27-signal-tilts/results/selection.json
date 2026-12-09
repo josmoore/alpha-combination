@@ -1,0 +1,7 @@
+{
+  "half_life": 252,
+  "penalty": 0.5,
+  "training_long_short_ir": 2.750631054794826,
+  "rule": "Highest long-short active IR over execution dates 2005-01-01..2014-12-31; fixed for the test period",
+  "n_days": 2516
+}
