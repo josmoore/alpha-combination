@@ -1,0 +1,114 @@
+{
+  "survivors": [
+    "reversal",
+    "barra_reversal",
+    "momentum",
+    "barra_momentum",
+    "bab",
+    "ivol",
+    "path_area",
+    "bma_rev",
+    "qmj"
+  ],
+  "screen": [
+    {
+      "signal": "reversal",
+      "ir": 2.3453373898465832,
+      "active": 0.07610423622227659,
+      "te": 0.03244916341322424,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 40.72111040229505
+    },
+    {
+      "signal": "barra_reversal",
+      "ir": 2.8294448485093784,
+      "active": 0.07416655575202995,
+      "te": 0.026212405515203006,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 128.1046040178888
+    },
+    {
+      "signal": "momentum",
+      "ir": 0.3505327844091514,
+      "active": 0.006868484083902282,
+      "te": 0.01959441281784702,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 27.212674647736176
+    },
+    {
+      "signal": "barra_momentum",
+      "ir": 0.35545872634278314,
+      "active": 0.0058724501234925916,
+      "te": 0.016520765107984864,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 46.60983951325645
+    },
+    {
+      "signal": "bab",
+      "ir": 0.9242900960212451,
+      "active": 0.01759396992999026,
+      "te": 0.019035116794744775,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 13.69757860878954
+    },
+    {
+      "signal": "ivol",
+      "ir": 1.1810911628411906,
+      "active": 0.02437405219299549,
+      "te": 0.02063689320506145,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 20.219476555420872
+    },
+    {
+      "signal": "path_area",
+      "ir": 0.1994386701173402,
+      "active": 0.002515834641415106,
+      "te": 0.012614577904750915,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 12.113619958460314
+    },
+    {
+      "signal": "bma_rev",
+      "ir": 0.7836683619138559,
+      "active": 0.019004727300742062,
+      "te": 0.024250981951509664,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 65.56516335637725
+    },
+    {
+      "signal": "delev",
+      "ir": null,
+      "active": null,
+      "te": null,
+      "days_traded": 0,
+      "first_traded": null,
+      "turnover": null
+    },
+    {
+      "signal": "qmj",
+      "ir": 1.0750275656277477,
+      "active": 0.017081784020880595,
+      "te": 0.01588962419852548,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 16.16364661509727
+    },
+    {
+      "signal": "illiq",
+      "ir": -0.675448411225798,
+      "active": -0.016140458679444584,
+      "te": 0.02389591627013086,
+      "days_traded": 5029,
+      "first_traded": "2000-01-03",
+      "turnover": 10.283594429281386
+    }
+  ]
+}

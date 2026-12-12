@@ -1,0 +1,8 @@
+{
+  "shared_days": 3898,
+  "max_abs_daily_diff": 0.003011091093845395,
+  "mean_abs_daily_diff": 0.00010365656636989903,
+  "correlation": 0.9962477360726594,
+  "annual_return_mine": 0.0054208561189780105,
+  "annual_return_codex": 0.003515115532394213
+}

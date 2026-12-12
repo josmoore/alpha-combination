@@ -1,0 +1,149 @@
+{
+  "signals": [
+    "barra_momentum",
+    "barra_reversal",
+    "ivol"
+  ],
+  "te_cap": 0.025,
+  "tilt_fraction": 0.01,
+  "selection": {
+    "half_life": 252,
+    "penalty": 0.5,
+    "training_long_short_ir": 2.750631054794826,
+    "rule": "Highest long-short active IR over execution dates 2005-01-01..2014-12-31; fixed for the test period",
+    "n_days": 2516
+  },
+  "grid": [
+    [
+      63,
+      0.5
+    ],
+    [
+      63,
+      5.0
+    ],
+    [
+      63,
+      18.0
+    ],
+    [
+      63,
+      50.0
+    ],
+    [
+      63,
+      75.0
+    ],
+    [
+      63,
+      125.0
+    ],
+    [
+      126,
+      0.5
+    ],
+    [
+      126,
+      5.0
+    ],
+    [
+      126,
+      18.0
+    ],
+    [
+      126,
+      50.0
+    ],
+    [
+      126,
+      75.0
+    ],
+    [
+      126,
+      125.0
+    ],
+    [
+      252,
+      0.5
+    ],
+    [
+      252,
+      5.0
+    ],
+    [
+      252,
+      18.0
+    ],
+    [
+      252,
+      50.0
+    ],
+    [
+      252,
+      75.0
+    ],
+    [
+      252,
+      125.0
+    ],
+    [
+      504,
+      0.5
+    ],
+    [
+      504,
+      5.0
+    ],
+    [
+      504,
+      18.0
+    ],
+    [
+      504,
+      50.0
+    ],
+    [
+      504,
+      75.0
+    ],
+    [
+      504,
+      125.0
+    ],
+    [
+      1260,
+      0.5
+    ],
+    [
+      1260,
+      5.0
+    ],
+    [
+      1260,
+      18.0
+    ],
+    [
+      1260,
+      50.0
+    ],
+    [
+      1260,
+      75.0
+    ],
+    [
+      1260,
+      125.0
+    ]
+  ],
+  "equal_standardization_half_life": 252,
+  "periods": {
+    "warmup": "labels from 2000",
+    "train": "executions 2005-2014",
+    "test": "executions 2015 onward"
+  },
+  "target": "next-day market-beta residual return (r - beta * benchmark return)",
+  "constraints": "zero active investment, zero active beta, predicted TE <= 2.5%; long-only adds benchmark+active >= 0",
+  "costs": "none",
+  "missing_returns": "CRSP recovery, else 0%",
+  "gaps": "days without consecutive sessions or risk data skipped"
+}
