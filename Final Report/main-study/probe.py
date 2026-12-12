@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import sf_quant.data as sfd
 sfd.env(root=str(Path.home()), database="production")
-PREP = Path.home() / "q-bot/five-signal-split-20261118/black-litterman/prepared"
+from config import PREP
 print("sf_quant.data:", [n for n in dir(sfd) if not n.startswith("_")])
 print("load_alphas", inspect.signature(sfd.load_alphas))
 for fn in [n for n in dir(sfd) if "signal" in n.lower() or "alpha" in n.lower()]:

@@ -18,8 +18,10 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
 ALPHA_DIR = OUT / "alphas"
 OBS_DIR = OUT / "obs"
-PREP = Path(os.environ.get(
-    "ADAPT_PREP", Path.home() / "q-bot/five-signal-split-20261118/black-litterman/prepared"))
+# Prepared sf-quant panels (built by data_prep/prepare_history.py and data_prep/recover_returns.py).
+# Order: $ADAPT_PREP if set, else the original Fulton location if it exists, else data_prep/prepared here.
+_OLD_PREP = Path.home() / "q-bot/five-signal-split-20261118/black-litterman/prepared"
+PREP = Path(os.environ.get("ADAPT_PREP") or (_OLD_PREP if _OLD_PREP.exists() else HERE / "data_prep" / "prepared"))
 
 # Standard momentum / reversal sf-quant names: confirmed by probe.py (see results/probe.txt).
 STD_MOM = os.environ.get("STD_MOM", "momentum")
@@ -98,7 +100,7 @@ for j in JUNK:
         STRATEGIES.append(dict(name=f"amrw_core3_{j}_{freq}_eta300", kind="amrw", freq=freq, set=f"core3_{j}",
                                eta=300.0, start=DATA_START))
 
-WORKERS = min(32, int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))   # 9 Dec: cap 8 -> 32 (te5 runs use up to 20 cpus)
+WORKERS = min(32, int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))   # 9 Dec: cap 8 -> 32
 
 # Added 2 Dec 2026: signed AMRW (no max(0, .) floor; always central differences), eta 300, from c = 1 in 2000.
 # Core 3 and core 3 + junk x=0.5, daily and monthly. Tasks 60-63.
@@ -203,28 +205,15 @@ for v_, tag in (("mir", "amrwmir"), ("mve", "amrwmve"), ("anchor", "amrwanc")):
             STRATEGIES.append(dict(name=f"{tag}_{s_}_{freq}", kind="amrw", variant=v_, renorm=True, freq=freq, set=s_,
                                    eta=300.0, start=DATA_START, min_tilt=True))
 
-# Added 9 Dec 2026 (user request): 5% predicted-TE versions of EA, AMRW V1, MVE and Anchor on core 3, core 3 +
-# standard momentum and all nine screened signals, daily and monthly (tasks 143-166). Everything else unchanged.
-TE5 = 0.05
-for s_ in ("core3", "plus_mom", "allsig"):
-    for freq in ("daily", "monthly"):
-        STRATEGIES += [
-            dict(name=f"eq_{s_}_{freq}_te5", kind="eq", freq=freq, set=s_, start=DATA_START, te=TE5),
-            dict(name=f"amrw_{s_}_{freq}_eta300_te5", kind="amrw", freq=freq, set=s_, eta=300.0, start=DATA_START, te=TE5),
-            dict(name=f"amrwmve_{s_}_{freq}_te5", kind="amrw", variant="mve", renorm=True, freq=freq, set=s_,
-                 eta=300.0, start=DATA_START, min_tilt=True, te=TE5),
-            dict(name=f"amrwanc_{s_}_{freq}_te5", kind="amrw", variant="anchor", renorm=True, freq=freq, set=s_,
-                 eta=300.0, start=DATA_START, min_tilt=True, te=TE5)]
-
 # Added 9 Dec 2026 (late morning): MVE (renamed MPMV in the write-up) and Anchor on core 3 + standard momentum at the
-# original 2.5% TE, daily and monthly (tasks 167-170), so every method has every signal set.
+# original 2.5% TE, daily and monthly (tasks 143-146), so every method has every signal set.
 for freq in ("daily", "monthly"):
     for v_, tag in (("mve", "amrwmve"), ("anchor", "amrwanc")):
         STRATEGIES.append(dict(name=f"{tag}_plus_mom_{freq}", kind="amrw", variant=v_, renorm=True, freq=freq,
                                set="plus_mom", eta=300.0, start=DATA_START, min_tilt=True))
 
 # Added 9 Dec 2026 (user request): monthly AMRW V1 stepping on the average of the last 3 / 6 / 12 monthly marginal
-# scores instead of only the latest one (tasks 171-182). 2.5% TE, eta = 300, otherwise identical to amrw_<set>_monthly_eta300.
+# scores instead of only the latest one (tasks 147-158). 2.5% TE, eta = 300, otherwise identical to amrw_<set>_monthly_eta300.
 AVG_KS = (3, 6, 12)
 for s_ in ("core3", "plus_mom", "allsig", "core3_junk_x050"):
     for k_ in AVG_KS:

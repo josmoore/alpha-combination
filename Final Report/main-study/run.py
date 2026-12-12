@@ -592,8 +592,6 @@ if __name__ == "__main__":
         bab.stage_bab()
     elif stage == "export":
         import junk_export  # noqa: F401  (writes results/report/junk_series.csv on import)
-    elif stage == "export_te5":
-        import te5_export  # noqa: F401  (writes results/report/te5_series.csv on import)
     elif stage == "regjunk":
         import regjunk
         regjunk.main(tuple(sys.argv[2:]) or None)

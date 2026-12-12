@@ -1,7 +1,7 @@
 """Tables in the 9 Dec 2026 draft report (2.5% predicted TE): performance (Table 1, Appendices B-D) and weight-share
-statistics (Appendix F). Reads results/report/junk_series.csv; writes final/gdoc_perf_check.csv and
+statistics (Appendix F). Reads results/report/junk_series.csv, or final/report_series.csv.gz if that is absent; writes final/gdoc_perf_check.csv and
 final/gdoc_weights_check.csv (same layout as final/gdoc_perf.csv and final/gdoc_weights.csv).
-Run from research-20261201:  python3 gdoc_tables_local.py
+Run from this folder:  python3 gdoc_tables_local.py   (needs only numpy and pandas)
 """
 import math
 from pathlib import Path
@@ -29,7 +29,10 @@ def nw_t(x, lags=5):
 
 want = {nm(m, s, f) for m in ("eq", *MN) for s in SETS for f in ("daily", "monthly")}
 cols = ["signal_date", "strategy", "rebalance", "active_return", "turnover"] + [f"c_{x}" for x in SIG["allsig"]]
-S = pd.read_csv(HERE / "results/report/junk_series.csv", usecols=lambda c: c in cols, parse_dates=["signal_date"],
+SRC = HERE / "results/report/junk_series.csv"          # full export from Fulton (`./fulton.sh junkx`)
+if not SRC.exists():
+    SRC = HERE / "final/report_series.csv.gz"           # committed copy: the 24 strategies in the report
+S = pd.read_csv(SRC, usecols=lambda c: c in cols, parse_dates=["signal_date"],
                 low_memory=False)
 S = S[S.strategy.isin(want)]
 G = {k: v.set_index("signal_date").sort_index().loc[:END] for k, v in S.groupby("strategy")}

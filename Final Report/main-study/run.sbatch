@@ -9,13 +9,18 @@
 #SBATCH --output=logs/%x-%A_%a.out
 #SBATCH --error=logs/%x-%A_%a.err
 set -euo pipefail
-cd /home/josmoore/q-bot/research-20261201
-export PYTHONPATH=/home/josmoore/libraries/sf-quant/src
+cd "${SLURM_SUBMIT_DIR:-.}"
+export PYTHONPATH="${SF_QUANT_SRC:-$HOME/libraries/sf-quant/src}"
 export POLARS_MAX_THREADS="$SLURM_CPUS_PER_TASK"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 [ -f signal_names.env ] && source signal_names.env
-python=/home/josmoore/sf-quant-comb-alphas/.venv/bin/python
-if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
+python="${SF_PYTHON:-$HOME/sf-quant-comb-alphas/.venv/bin/python}"
+if [[ "${1:-}" == "prep" ]]; then
+    # Data preparation (once): panels and assets 2000-2026, then CRSP recovery of missing returns.
+    cd data_prep
+    "$python" -u prepare_history.py --first 2000 --last 2026 --output prepared
+    "$python" -u recover_returns.py prepared --continue-audit
+elif [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
     "$python" -u run.py "$1" "$SLURM_ARRAY_TASK_ID"
 else
     "$python" -u run.py "$@"

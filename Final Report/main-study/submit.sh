@@ -3,7 +3,7 @@
 # ./submit.sh full  -> 42 backtests -> checks -> report
 # ./submit.sh report -> checks -> report
 set -euo pipefail
-cd /home/josmoore/q-bot/research-20261201
+cd "$(dirname "$0")"
 mkdir -p logs results
 dep="--kill-on-invalid-dep=yes --dependency=afterok"
 small="--cpus-per-task=2 --mem=24G --time=02:00:00"
@@ -71,26 +71,27 @@ case "${1:-}" in
     s=$(sbatch --parsable --array=125-142 --time=24:00:00 run.sbatch port)
     x=$(sbatch --parsable $small --kill-on-invalid-dep=yes --dependency=afterany:$s run.sbatch export)
     echo "strategies=$s export=$x" ;;
-  te5)        # 9 Dec: 5% predicted TE; EA / AMRW / MVE / Anchor x core3, plus_mom, allsig x daily/monthly (tasks 143-166)
-              # speed: more threads for the daily runs with many tilt solves per day (19 for allsig), small jobs elsewhere
-    a=$(sbatch --parsable --array=160-162 --cpus-per-task=20 --mem=64G --time=12:00:00 run.sbatch port)
-    b=$(sbatch --parsable --array=152-154 --cpus-per-task=10 --time=12:00:00 run.sbatch port)
-    c=$(sbatch --parsable --array=144-146 --cpus-per-task=8 --time=12:00:00 run.sbatch port)
-    d=$(sbatch --parsable --array=143,147-151,155-159,163-166 --cpus-per-task=4 --mem=32G --time=06:00:00 run.sbatch port)
-    x=$(sbatch --parsable $small --kill-on-invalid-dep=yes --dependency=afterany:$a:$b:$c:$d run.sbatch export_te5)
-    echo "strategies=$a,$b,$c,$d export=$x" ;;
-  avg)        # 9 Dec: monthly AMRW on the 3/6/12-month average marginal score, 4 sets (tasks 171-182) -> export
-    s=$(sbatch --parsable --array=171-182 --cpus-per-task=4 --mem=32G --time=03:00:00 run.sbatch port)
+  avg)        # 9 Dec: monthly AMRW on the 3/6/12-month average marginal score, 4 sets (tasks 147-158) -> export
+    s=$(sbatch --parsable --array=147-158 --cpus-per-task=4 --mem=32G --time=03:00:00 run.sbatch port)
     x=$(sbatch --parsable $small --kill-on-invalid-dep=yes --dependency=afterany:$s run.sbatch export)
     echo "strategies=$s export=$x" ;;
-  pm25)       # 9 Dec: MPMV (amrwmve) and Anchor on core 3 + momentum at 2.5% TE (tasks 167-170) -> export
-    a=$(sbatch --parsable --array=169,170 --cpus-per-task=4 --mem=32G --time=04:00:00 run.sbatch port)
-    b=$(sbatch --parsable --array=167,168 --cpus-per-task=10 --time=12:00:00 run.sbatch port)
+  pm25)       # 9 Dec: MPMV (amrwmve) and Anchor on core 3 + momentum at 2.5% TE (tasks 143-146) -> export
+    a=$(sbatch --parsable --array=145,146 --cpus-per-task=4 --mem=32G --time=04:00:00 run.sbatch port)
+    b=$(sbatch --parsable --array=143,144 --cpus-per-task=10 --time=12:00:00 run.sbatch port)
     x=$(sbatch --parsable $small --kill-on-invalid-dep=yes --dependency=afterany:$a:$b run.sbatch export)
     echo "strategies=$a,$b export=$x" ;;
+  prep)       # build the prepared sf-quant panels (data_prep/prepared): panels, assets, CRSP return recovery
+    p=$(sbatch --parsable --cpus-per-task=2 --mem=32G --time=08:00:00 run.sbatch prep)
+    echo "prep=$p" ;;
+  alphas)     # load the sf-quant alphas for the five base signals into results/alphas
+    a=$(sbatch --parsable $small run.sbatch alphas)
+    echo "alphas=$a" ;;
+  bab)        # build the betting-against-beta alpha (results/bab)
+    b=$(sbatch --parsable $small --time=04:00:00 run.sbatch bab)
+    echo "bab=$b" ;;
   report)
     c=$(sbatch --parsable $small run.sbatch checks)
     r=$(sbatch --parsable $small $dep:$c run.sbatch report)
     echo "checks=$c report=$r" ;;
-  *) echo "usage: $0 pilot|full|report|junkpilot|junk|amrwneg|regjunk|overnight|dec7|allsig|fixes"; exit 1 ;;
+  *) echo "usage: $0 prep|alphas|bab|allsig|fixes|pm25|avg|full|pilot|report|junkpilot|junk|amrwneg|regjunk|overnight|dec7|freq|amrwm"; exit 1 ;;
 esac
